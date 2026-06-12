@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: filament_cms_app
+    ports:
+      - "8001:8000"
+    volumes:
+      - .:/app
+    working_dir: /app
+    command: bash -c "composer install && php artisan serve --host=0.0.0.0 --port=8000"
+    depends_on:
+      - mysql
+
+  mysql:
+    image: mysql:8.0
+    container_name: filament_cms_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: filament_demo
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_PASSWORD: root
+    ports:
+      - "3308:3306"
+    volumes:
+      - filament_cms_mysql_data:/var/lib/mysql
+
+volumes:
+  filament_cms_mysql_data:
